@@ -11,10 +11,18 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh '''
-                    $SONAR_SCANNER_HOME/bin/sonar-scanner
-                    '''
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=myntra-clone \
+                            -Dsonar.projectName=Myntra-Clone \
+                            -Dsonar.sources=. \
+                            -Dsonar.exclusions=**/node_modules/**,**/.git/**,**/dist/**,**/build/**
+                        """
+                    }
                 }
             }
         }
@@ -22,10 +30,10 @@ pipeline {
 
     post {
         success {
-            echo 'SonarQube analysis completed!'
+            echo 'SonarQube analysis completed successfully!'
         }
         failure {
-            echo 'Pipeline failed. Check Jenkins console output.'
+            echo 'SonarQube analysis failed!'
         }
     }
 }
