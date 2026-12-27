@@ -12,9 +12,9 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 script {
-                    def scannerHome = tool 'SonarScanner'
+                    def scannerHome = tool 'Sonar'
 
-                    withSonarQubeEnv('SonarQube') {
+                    withSonarQubeEnv('Sonar') {
                         sh """
                             ${scannerHome}/bin/sonar-scanner \
                             -Dsonar.projectKey=myntra-clone \
