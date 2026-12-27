@@ -1,39 +1,19 @@
+stage('SonarQube Code Analysis') {
+    steps {
+        script {
+            def scannerHome = tool 'sonar'
 
-pipeline {
-    agent any
-
-    stages {
-        stage('Checkout Code') {
-            steps {
-                checkout scm
+            withSonarQubeEnv('sonar') {
+                sh """
+                    ${scannerHome}/bin/sonar-scanner \
+                    -Dsonar.projectKey=myntra \
+                    -Dsonar.projectName=Myntra-Clone \
+                    -Dsonar.projectVersion=1.0 \
+                    -Dsonar.sources=src \
+                    -Dsonar.exclusions=**/node_modules/**,**/build/**,**/public/** \
+                    -Dsonar.sourceEncoding=UTF-8
+                """
             }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                script {
-                    def scannerHome = tool 'Sonar'
-
-                    withSonarQubeEnv('Sonar') {
-                        sh """
-                            ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=myntra-clone \
-                            -Dsonar.projectName=Myntra-Clone \
-                            -Dsonar.sources=. \
-                            -Dsonar.exclusions=**/node_modules/**,**/.git/**,**/dist/**,**/build/**
-                        """
-                    }
-                }
-            }
-        }
-    }
-
-    post {
-        success {
-            echo 'SonarQube analysis completed successfully!'
-        }
-        failure {
-            echo 'SonarQube analysis failed!'
         }
     }
 }
